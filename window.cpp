@@ -3,6 +3,7 @@
 Window::Window(QObject *parent)
 {
     m_screen.resize(32, QList<uint8_t>(64, 0));
+    setAcceptDrops(true);
 }
 
 Window::~Window()
@@ -12,8 +13,11 @@ void Window::paintEvent(QPaintEvent* event) {
     QPainter painter(this);
     painter.fillRect(0, 0, 640, 320, Qt::white);
     if (m_clear) {
+        for (int i = 0; i < 32; ++i) {
+            m_screen[i].fill(0, 64);
+        }
+ 
         m_clear = false;
-        return;
     }
     painter.setRenderHint(QPainter::Antialiasing, false);
     for (int i = 0; i < 32;i++) {
@@ -23,11 +27,6 @@ void Window::paintEvent(QPaintEvent* event) {
             }
         }
     }
-	//for(int i = 7; i>=0;i--){
-	//	bool paint = (m_data >> i) & 1;
- //       if (paint)
- //           painter.fillRect(m_x + (7 - i)*10, m_y, (m_x+10) + (7 - i) * 10, m_y + 10, Qt::black);//QPoint(m_x+7-i,m_y)
-	//}
 }
 
 void Window::paintSprite(uint8_t x, uint8_t y, uint8_t data) {
@@ -171,4 +170,15 @@ void Window::keyReleaseEvent(QKeyEvent* event) {
         QWidget::keyReleaseEvent(event);
         break;
     }
+}
+
+void Window::dragEnterEvent(QDragEnterEvent* event) {
+    if (event->mimeData()->hasUrls()) {
+        event->acceptProposedAction();
+    }
+}
+
+void Window::dropEvent(QDropEvent* event) {
+    QString path = event->mimeData()->urls().first().toLocalFile();
+    emit droped(path);
 }

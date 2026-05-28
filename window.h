@@ -1,10 +1,12 @@
 #pragma once
 
-#include <QMainWindow>
+#include <QWidget>
 #include <QPainter>
 #include <QKeyEvent>
+#include <QDragEnterEvent>
+#include <QMimeData>
 
-class Window  : public QMainWindow
+class Window  : public QWidget
 {
 	Q_OBJECT
 
@@ -15,6 +17,8 @@ public:
 	void paintEvent(QPaintEvent* event) override;
 	void keyPressEvent(QKeyEvent* event) override;
 	void keyReleaseEvent(QKeyEvent* event) override;
+	void dragEnterEvent(QDragEnterEvent* event) override;
+	void dropEvent(QDropEvent* event) override;
 	void paintSprite(uint8_t x, uint8_t y, uint8_t data);
 	bool getKey(int index) const { return m_keyboard[index]; }
 
@@ -33,5 +37,6 @@ private:
 	QList<QList<uint8_t>> m_screen;
 signals:
 	void keyPressed(uint8_t index);
+	void droped(QString path);
 };
 
